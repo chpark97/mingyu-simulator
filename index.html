@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔥 소방기술사 민규 시뮬레이터</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f0f1a;--card:#1a1a2e;--card-h:#222240;
+  --fire:#ff6b35;--blue:#4a9eff;--pink:#ff6b9d;
+  --green:#4ecdc4;--yellow:#ffe66d;--red:#ff4444;
+  --txt:#e8e8f0;--dim:#8888aa;--bright:#fff;
+}
+body{background:var(--bg);color:var(--txt);font-family:'Noto Sans KR',sans-serif;min-height:100vh;overflow-x:hidden}
+.screen{display:none;min-height:100vh}.screen.active{display:flex;flex-direction:column}
+
+#title-screen{justify-content:center;align-items:center;text-align:center;background:linear-gradient(135deg,#0f0f1a,#1a0a0a,#0f0f1a);position:relative;overflow:hidden}
+#title-screen::before{content:'';position:absolute;inset:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 50%,rgba(255,107,53,.08),transparent 50%),radial-gradient(circle at 70% 30%,rgba(255,107,157,.05),transparent 40%);animation:bp 8s ease-in-out infinite}
+@keyframes bp{0%,100%{transform:scale(1)}50%{transform:scale(1.05) rotate(2deg)}}
+.tc{position:relative;z-index:1}
+.te{font-size:80px;margin-bottom:20px;animation:ffl 2s ease-in-out infinite}
+@keyframes ffl{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.tm{font-family:'Black Han Sans',sans-serif;font-size:clamp(36px,8vw,64px);color:var(--fire);text-shadow:0 0 40px rgba(255,107,53,.3);line-height:1.2;margin-bottom:8px}
+.ts{font-size:clamp(14px,3vw,20px);color:var(--dim);margin-bottom:40px;letter-spacing:2px}
+.ti{font-size:13px;color:var(--dim);margin-bottom:30px;line-height:1.8;opacity:.7}
+.bs{background:linear-gradient(135deg,var(--fire),#ff8c5a);border:none;color:#fff;font-family:'Black Han Sans',sans-serif;font-size:22px;padding:16px 60px;border-radius:50px;cursor:pointer;transition:all .3s;box-shadow:0 4px 30px rgba(255,107,53,.3);letter-spacing:2px}
+.bs:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 8px 40px rgba(255,107,53,.5)}
+
+#game-screen{max-width:800px;margin:0 auto;width:100%;padding:16px;gap:14px}
+.top-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--card);border-radius:12px;border:1px solid rgba(255,255,255,.05)}
+.dd{font-family:'Black Han Sans',sans-serif;font-size:18px;color:var(--fire)}
+.dday{font-size:14px;color:var(--yellow);font-weight:700}
+.pb{font-size:12px;padding:4px 12px;border-radius:20px;font-weight:700}
+.pm{background:rgba(74,158,255,.15);color:var(--blue)}
+.pe{background:rgba(255,107,53,.15);color:var(--fire)}
+.pn{background:rgba(136,136,170,.15);color:var(--dim)}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sc{background:var(--card);border-radius:12px;padding:12px 8px;text-align:center;border:1px solid rgba(255,255,255,.05);transition:all .3s}
+.sc.pop{animation:sp .5s ease}
+@keyframes sp{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+.si{font-size:20px;margin-bottom:4px}.sn{font-size:10px;color:var(--dim);margin-bottom:4px;letter-spacing:1px}
+.sv{font-family:'Black Han Sans',sans-serif;font-size:24px}
+.s1 .sv{color:var(--fire)}.s2 .sv{color:var(--green)}.s3 .sv{color:var(--pink)}.s4 .sv{color:var(--blue)}
+.sbg{width:100%;height:4px;background:rgba(255,255,255,.05);border-radius:2px;margin-top:6px;overflow:hidden}
+.sf{height:100%;border-radius:2px;transition:width .5s ease}
+.s1 .sf{background:var(--fire)}.s2 .sf{background:var(--green)}.s3 .sf{background:var(--pink)}.s4 .sf{background:var(--blue)}
+
+.nb{background:var(--card);border-radius:16px;padding:24px;border:1px solid rgba(255,255,255,.05);flex:1;display:flex;flex-direction:column;min-height:180px}
+.nl{font-size:11px;color:var(--fire);text-transform:uppercase;letter-spacing:3px;margin-bottom:12px;font-weight:700}
+.nt{font-size:16px;line-height:1.8;white-space:pre-line;flex:1}
+.nt .sp{color:var(--yellow);font-weight:700}
+
+.cc{display:flex;flex-direction:column;gap:8px}
+.cb{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:16px 20px;color:var(--txt);font-family:'Noto Sans KR',sans-serif;font-size:14px;cursor:pointer;transition:all .2s;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.cb:hover{background:var(--card-h);border-color:var(--fire);transform:translateX(4px)}
+.ch{font-size:11px;color:var(--dim);white-space:nowrap;margin-left:12px}
+
+.quiz-box{background:var(--card);border-radius:16px;padding:24px;border:1px solid rgba(255,107,53,.2)}
+.quiz-cat{font-size:11px;color:var(--fire);letter-spacing:2px;font-weight:700;margin-bottom:8px}
+.quiz-q{font-size:15px;line-height:1.8;margin-bottom:16px;font-weight:700;color:var(--bright)}
+.quiz-opts{display:flex;flex-direction:column;gap:8px}
+.qo{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px 16px;font-size:14px;cursor:pointer;transition:all .2s;text-align:left;font-family:'Noto Sans KR',sans-serif;color:var(--txt)}
+.qo:hover{background:rgba(255,255,255,.06);border-color:var(--fire)}
+.qo.correct{background:rgba(78,205,196,.15);border-color:var(--green);color:var(--green);font-weight:700}
+.qo.wrong{background:rgba(255,68,68,.15);border-color:var(--red);color:var(--red)}
+.qo.reveal{background:rgba(78,205,196,.1);border-color:var(--green)}
+.qo.disabled{pointer-events:none;opacity:.6}
+.quiz-explain{margin-top:14px;padding:14px;background:rgba(255,255,255,.03);border-radius:10px;font-size:13px;line-height:1.7;color:var(--dim);border-left:3px solid var(--fire)}
+.quiz-result{margin-top:12px;font-family:'Black Han Sans',sans-serif;font-size:18px;text-align:center}
+
+.bc{background:rgba(255,107,53,.1);border:1px solid rgba(255,107,53,.3);color:var(--fire);font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:700;padding:14px;border-radius:12px;cursor:pointer;transition:all .2s;width:100%}
+.bc:hover{background:rgba(255,107,53,.2)}
+
+#ending-screen{justify-content:center;align-items:center;text-align:center;padding:40px 20px}
+.eg{font-size:80px;margin-bottom:10px}
+.et{font-family:'Black Han Sans',sans-serif;font-size:clamp(28px,6vw,44px);margin-bottom:16px;line-height:1.3}
+.ed{font-size:16px;color:var(--dim);max-width:500px;line-height:1.8;margin-bottom:12px;white-space:pre-line}
+.es{display:flex;gap:20px;justify-content:center;margin:24px 0;flex-wrap:wrap}
+.esi{text-align:center}.esi-i{font-size:24px}.esi-v{font-family:'Black Han Sans',sans-serif;font-size:28px;color:var(--bright)}.esi-n{font-size:11px;color:var(--dim)}
+.br{margin-top:20px;background:linear-gradient(135deg,var(--fire),#ff8c5a);border:none;color:#fff;font-family:'Black Han Sans',sans-serif;font-size:18px;padding:14px 50px;border-radius:50px;cursor:pointer;transition:all .3s}
+.br:hover{transform:scale(1.05)}
+
+.fade{animation:fi .4s ease}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:500px){.stats{grid-template-columns:repeat(2,1fr)}.sv{font-size:20px}.nt{font-size:15px}}
+</style>
+</head>
+<body>
+
+<div id="title-screen" class="screen active">
+  <div class="tc">
+    <div class="te">🔥</div>
+    <div class="tm">소방기술사<br>민규 시뮬레이터</div>
+    <div class="ts">FIRE ENGINEER MINGYU SIMULATOR</div>
+    <div class="ti">성북구청 공무원 주민규 (27세)<br>소방기술사 시험까지 남은 60일간의 생존기<br><span style="color:var(--pink)">♥ 여자친구 정주 (동갑)</span></div>
+    <button class="bs" onclick="startGame()">게 임 시 작</button>
+  </div>
+</div>
+
+<div id="game-screen" class="screen">
+  <div class="top-bar">
+    <div><div class="dd" id="dd">DAY 1</div><div class="dday" id="dday">D-60</div></div>
+    <div class="pb pm" id="pb">☀️ 오전 근무</div>
+  </div>
+  <div class="stats">
+    <div class="sc s1"><div class="si">🔥</div><div class="sn">공부력</div><div class="sv" id="v1">30</div><div class="sbg"><div class="sf" id="b1" style="width:30%"></div></div></div>
+    <div class="sc s2"><div class="si">💪</div><div class="sn">체력</div><div class="sv" id="v2">70</div><div class="sbg"><div class="sf" id="b2" style="width:70%"></div></div></div>
+    <div class="sc s3"><div class="si">💕</div><div class="sn">정주호감</div><div class="sv" id="v3">60</div><div class="sbg"><div class="sf" id="b3" style="width:60%"></div></div></div>
+    <div class="sc s4"><div class="si">🏢</div><div class="sn">직장평판</div><div class="sv" id="v4">50</div><div class="sbg"><div class="sf" id="b4" style="width:50%"></div></div></div>
+  </div>
+  <div class="nb"><div class="nl" id="nl">나레이션</div><div class="nt" id="nt"></div></div>
+  <div id="aa"></div>
+</div>
+
+<div id="ending-screen" class="screen">
+  <div class="eg" id="eg">🏆</div>
+  <div class="et" id="et"></div>
+  <div class="ed" id="edc"></div>
+  <div class="es" id="ess"></div>
+  <div class="ed" id="eep" style="font-style:italic"></div>
+  <button class="br" onclick="location.reload()">🔄 다시 도전</button>
+</div>
+
+<script>
+const S={day:1,max:60,period:'morning',study:30,hp:70,love:60,work:50,quizUsed:[],
+  flags:{studyGroup:false,bigFight:false,burnout:false,promo:false}};
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+
+// ===== QUIZ =====
+const QUIZ=[
+  {cat:"화재역학",q:"플래시오버(Flashover)에 대한 설명으로 옳은 것은?",
+    opts:["실내 온도가 약 600°C에 도달하면 가연물이 동시에 발화하는 현상","화재 초기 산소 부족으로 불이 꺼지는 현상","연기가 천장에 축적되어 층류를 형성하는 현상","소화약제에 의해 화염이 급격히 소멸하는 현상"],ans:0,
+    explain:"플래시오버는 구획실 내 복사열이 축적되어 바닥면 열유속 약 20kW/m² 이상, 천장 온도 약 600°C에 도달하면 실내 모든 가연물이 동시에 착화되는 현상이다."},
+  {cat:"소방수리학",q:"베르누이 정리에서 유체의 총 에너지를 구성하는 세 가지는?",
+    opts:["위치에너지 + 운동에너지 + 압력에너지","위치에너지 + 열에너지 + 압력에너지","운동에너지 + 열에너지 + 내부에너지","압력에너지 + 마찰에너지 + 위치에너지"],ans:0,
+    explain:"베르누이 정리: P + ½ρv² + ρgh = 일정. 압력에너지(P), 운동에너지(½ρv²), 위치에너지(ρgh)의 합이 일정하다."},
+  {cat:"스프링클러설비",q:"습식 스프링클러설비에 대한 설명으로 옳은 것은?",
+    opts:["배관 내에 항상 물이 가압되어 있다가 헤드 개방 시 즉시 방수","배관 내 압축공기가 차 있다가 헤드 개방 시 물이 공급","일제개방밸브가 열려야 모든 헤드에서 동시 방수","감지기 작동 후 프리액션밸브가 개방되어 방수"],ans:0,
+    explain:"습식 스프링클러는 배관 내 항상 가압수가 충전되어 있어 화재 시 헤드가 열리면 즉시 방수된다. 동파 우려 없는 장소에 적합."},
+  {cat:"소화약제",q:"분말소화약제 중 제3종 분말(ABC급)의 주성분은?",
+    opts:["제일인산암모늄(NH₄H₂PO₄)","탄산수소나트륨(NaHCO₃)","탄산수소칼륨(KHCO₃)","염화나트륨(NaCl)"],ans:0,
+    explain:"제3종 분말(ABC급)은 제일인산암모늄이 주성분. A급(일반화재), B급(유류화재), C급(전기화재) 모두 적응."},
+  {cat:"연소이론",q:"연소의 4요소에 해당하지 않는 것은?",
+    opts:["밀폐공간","가연물","산소공급원","점화원(에너지)"],ans:0,
+    explain:"연소의 4요소: 가연물, 산소공급원, 점화원(에너지), 연쇄반응. 밀폐공간은 연소의 요소가 아니다."},
+  {cat:"제연설비",q:"제연설비 차압 기준(출입문 미설치 시)으로 옳은 것은?",
+    opts:["40Pa 이상","10Pa 이상","100Pa 이상","5Pa 이상"],ans:0,
+    explain:"제연구역과 옥내 사이 차압은 40Pa(스프링클러 설치 시 12.5Pa) 이상. 출입문 개방 시 방연풍속 0.7m/s 이상 유지."},
+  {cat:"위험물",q:"제4류 위험물(인화성 액체)에 해당하지 않는 것은?",
+    opts:["과산화수소","가솔린","등유","경유"],ans:0,
+    explain:"과산화수소는 제6류 위험물(산화성 액체). 제4류는 가솔린, 등유, 경유 등 인화성 액체."},
+  {cat:"옥내소화전",q:"옥내소화전 설비의 방수압력 기준으로 옳은 것은?",
+    opts:["0.17MPa 이상 0.7MPa 이하","0.1MPa 이상 0.5MPa 이하","0.25MPa 이상 1.0MPa 이하","0.35MPa 이상 0.7MPa 이하"],ans:0,
+    explain:"옥내소화전 노즐선단 방수압력은 0.17MPa~0.7MPa, 방수량 130L/min 이상."},
+  {cat:"피난계획",q:"특별피난계단 계단실 출입문 기준으로 옳은 것은?",
+    opts:["갑종방화문으로 항상 닫힌 상태 유지","을종방화문으로 개방 가능","일반문에 자동폐쇄장치 설치","방화셔터로 대체 가능"],ans:0,
+    explain:"특별피난계단의 계단실 출입문은 갑종방화문으로 항상 닫힌 상태를 유지하거나 자동폐쇄장치를 설치해야 한다."},
+  {cat:"화재역학",q:"백드래프트(Backdraft)가 발생하는 주된 원인은?",
+    opts:["밀폐공간에서 불완전연소 후 급격한 공기 유입","스프링클러 오작동으로 인한 수증기 폭발","가연성 가스 누출에 의한 폭발","플래시오버 이후 2차 발화"],ans:0,
+    explain:"백드래프트는 밀폐 구획실에서 산소 부족 훈소 상태 → 문/창문 개방으로 산소 급격 유입 → 폭발적 연소."},
+  {cat:"가스계소화",q:"할론 1301 소화약제의 주된 소화 원리는?",
+    opts:["부촉매 효과(연쇄반응 억제)","질식 효과","냉각 효과","유화 효과"],ans:0,
+    explain:"할론 1301(CBrF₃)은 연쇄반응 억제(부촉매 효과)가 주된 소화원리. 오존층 파괴로 현재 청정소화약제로 대체 중."},
+  {cat:"방화구획",q:"내화구조로 방화구획해야 하는 면적 기준(스프링클러 미설치, 10층 이하)은?",
+    opts:["1,000㎡ 이내마다","500㎡ 이내마다","2,000㎡ 이내마다","3,000㎡ 이내마다"],ans:0,
+    explain:"10층 이하: 1,000㎡마다 방화구획(스프링클러 시 3,000㎡). 11층 이상: 200㎡(스프링클러 시 600㎡)."},
+  {cat:"경보설비",q:"P형 수신기와 R형 수신기의 가장 큰 차이는?",
+    opts:["R형은 고유 주소를 가진 감지기로 화재 위치를 정확히 파악","P형은 무선, R형은 유선","R형은 비상방송 연동 불가","P형은 아날로그, R형은 디지털 전용"],ans:0,
+    explain:"R형은 감지기마다 고유 주소(address)가 있어 정확한 위치 파악 가능. P형은 회로(경계구역) 단위로만 파악."},
+  {cat:"소방수리학",q:"하젠-윌리엄스 공식에서 마찰손실에 영향을 주지 않는 것은?",
+    opts:["배관의 색상","배관의 내경","유량","조도계수(C값)"],ans:0,
+    explain:"ΔP = 6.053×(Q/C)^1.85×D^(-4.87)×L. 유량(Q), 조도계수(C), 내경(D), 배관길이(L)가 영향."},
+  {cat:"소화활동설비",q:"연결송수관설비 주배관의 구경 기준은?",
+    opts:["100mm 이상","65mm 이상","80mm 이상","150mm 이상"],ans:0,
+    explain:"연결송수관 주배관 구경 100mm 이상. 방수구는 각 층 설치, 쌍구형(65mm 2개)."},
+  {cat:"화재역학",q:"ASET과 RSET의 관계로 올바른 것은?",
+    opts:["ASET > RSET이어야 안전한 피난 가능","ASET < RSET이어야 안전","ASET = RSET이 이상적","두 값은 관계없다"],ans:0,
+    explain:"ASET(피난허용시간) > RSET(피난소요시간)이어야 안전. 성능위주설계(PBD)의 핵심 개념."},
+  {cat:"스프링클러설비",q:"준비작동식(프리액션) 스프링클러의 특징은?",
+    opts:["감지기 작동과 헤드 개방 모두 필요","헤드 개방만으로 즉시 방수","감지기 없이 수동 전용","밸브가 상시 개방 상태"],ans:0,
+    explain:"준비작동식: 감지기 작동 → 프리액션밸브 개방 → 헤드 개방 시 방수. 이중 안전장치로 전산실 등에 적합."},
+  {cat:"위험물",q:"제4류 위험물 중 지정수량이 가장 적은 것은?",
+    opts:["특수인화물 (50L)","제1석유류 비수용성 (200L)","알코올류 (400L)","제2석유류 비수용성 (1,000L)"],ans:0,
+    explain:"특수인화물(이황화탄소, 디에틸에테르 등) 지정수량 50L. 인화점 -20°C 이하, 비점 40°C 이하."},
+  {cat:"연소이론",q:"인화점, 발화점, 연소점의 크기 관계로 옳은 것은?",
+    opts:["인화점 < 연소점 < 발화점","인화점 < 발화점 < 연소점","발화점 < 인화점 < 연소점","연소점 < 인화점 < 발화점"],ans:0,
+    explain:"인화점(순간 점화) < 연소점(5초 이상 지속, 인화점+약10°C) < 발화점(점화원 없이 자연발화)."},
+  {cat:"소방법규",q:"소방시설 설치 기준을 정하는 법령은?",
+    opts:["소방시설 설치 및 관리에 관한 법률 시행령 별표","소방기본법 시행규칙","화재예방법 시행령","건축법 시행령"],ans:0,
+    explain:"특정소방대상물의 소방시설 설치 종류는 「소방시설 설치 및 관리에 관한 법률」시행령 별표에서 규정."},
+];
+
+function getQuiz(){
+  const av=QUIZ.filter((_,i)=>!S.quizUsed.includes(i));
+  if(!av.length){S.quizUsed=[];return getQuiz();}
+  const idx=QUIZ.indexOf(av[Math.floor(Math.random()*av.length)]);
+  S.quizUsed.push(idx);return QUIZ[idx];
+}
+
+function showQuiz(nextCb){
+  const q=getQuiz();
+  const idx=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
+  const ci=idx.indexOf(q.ans);
+  window._qd=q;window._qn=nextCb;window._ci=ci;
+  let h=`<div class="quiz-box fade"><div class="quiz-cat">📝 소방기술사 기출 · ${q.cat}</div><div class="quiz-q">${q.q}</div><div class="quiz-opts" id="qopts">`;
+  idx.forEach((oi,i)=>{h+=`<button class="qo" onclick="ansQ(${i})" data-i="${i}">${'①②③④'[i]} ${q.opts[oi]}</button>`;});
+  h+=`</div><div id="qr"></div></div>`;
+  setActions(h);
+}
+
+function ansQ(sel){
+  document.querySelectorAll('.qo').forEach(o=>o.classList.add('disabled'));
+  const q=window._qd,ci=window._ci,next=window._qn;
+  const opts=document.querySelectorAll('.qo');
+  if(sel===ci){
+    opts[sel].classList.add('correct');
+    applyStats({study:8});
+    document.getElementById('qr').innerHTML=`<div class="quiz-result" style="color:var(--green)">✅ 정답! 공부력 +8</div><div class="quiz-explain">💡 ${q.explain}</div><button class="bc" style="margin-top:12px" onclick="window._qn()">계속 ▶</button>`;
+  } else {
+    opts[sel].classList.add('wrong');opts[ci].classList.add('correct');
+    applyStats({study:3});
+    document.getElementById('qr').innerHTML=`<div class="quiz-result" style="color:var(--red)">❌ 오답! 공부력 +3 (복습 효과)</div><div class="quiz-explain">💡 ${q.explain}</div><button class="bc" style="margin-top:12px" onclick="window._qn()">계속 ▶</button>`;
+  }
+}
+
+// ===== UI =====
+function applyStats(c){
+  const p={study:S.study,hp:S.hp,love:S.love,work:S.work};
+  if(c.study)S.study=clamp(S.study+c.study);if(c.hp)S.hp=clamp(S.hp+c.hp);
+  if(c.love)S.love=clamp(S.love+c.love);if(c.work)S.work=clamp(S.work+c.work);
+  updUI(p);
+}
+function updUI(p){
+  ['study','hp','love','work'].forEach((k,i)=>{
+    const vi=document.getElementById('v'+(i+1)),bi=document.getElementById('b'+(i+1));
+    vi.textContent=S[k];bi.style.width=S[k]+'%';
+    if(p&&p[k]!==S[k]){const c=vi.closest('.sc');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');}
+  });
+}
+function showScr(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function setNarr(l,t){document.getElementById('nl').textContent=l;document.getElementById('nt').innerHTML=t;const n=document.querySelector('.nb');n.classList.remove('fade');void n.offsetWidth;n.classList.add('fade');}
+function setActions(h){const a=document.getElementById('aa');a.innerHTML=h;a.classList.remove('fade');void a.offsetWidth;a.classList.add('fade');}
+function updBar(){
+  document.getElementById('dd').textContent=`DAY ${S.day}`;
+  const d=S.max-S.day;document.getElementById('dday').textContent=d>0?`D-${d}`:'D-DAY';
+  const p=document.getElementById('pb');p.className='pb';
+  if(S.period==='morning'){p.classList.add('pm');p.textContent='☀️ 오전 근무';}
+  else if(S.period==='evening'){p.classList.add('pe');p.textContent='🌅 퇴근 후';}
+  else{p.classList.add('pn');p.textContent='🌙 밤';}
+}
+
+// ===== EVENTS =====
+const ME=[
+  {text:`출근. 성북구청 사무실 형광등이 윙윙거린다.\n서류가 산더미.\n\n<span class="sp">선배:</span> "민규야, 이거 좀 급해. 도와줘."`,
+    choices:[{text:"빠르게 처리하고 틈틈이 공부",fx:{work:5,study:3,hp:-5},hint:"평판↑ 공부↑ 체력↓"},
+      {text:"성실하게 업무만 집중",fx:{work:10,hp:-5},hint:"평판↑↑ 체력↓"},
+      {text:"적당히 하고 몰래 기출 풀기 📝",fx:{work:-5,hp:-3},hint:"퀴즈! 평판↓",quiz:true}]},
+  {text:`월요일 아침 조회.\n\n<span class="sp">과장:</span> "주민규 주무관, 소방 점검 현황 정리해서 올려줘."`,
+    choices:[{text:"소방 관련이니 꼼꼼히 (실무 공부 겸)",fx:{work:8,study:5,hp:-5},hint:"평판↑ 공부↑ 체력↓"},
+      {text:"빠르게 대충 정리",fx:{work:3,hp:-2},hint:"평판↑"},
+      {text:"점심시간에 하겠다고 미루기",fx:{work:-3,hp:3},hint:"평판↓ 체력↑"}]},
+  {text:`구청 1층에서 동료를 만났다.\n\n<span class="sp">동료:</span> "민규야 점심 성북동 순대국 갈래?"`,
+    choices:[{text:"순대국 먹으면서 소방 관련 잡담",fx:{hp:5,work:3},hint:"체력↑ 평판↑"},
+      {text:"밥 빨리 먹고 카페에서 공부 📝",fx:{hp:-3,work:-2},hint:"퀴즈! 체력↓",quiz:true},
+      {text:"정주한테 전화하면서 혼밥",fx:{love:5,hp:3},hint:"호감↑ 체력↑"}]},
+  {text:`오후 근무. 눈이 감긴다.\n어젯밤 늦게까지 기출 풀었더니 졸음이 쏟아진다.\n\n책상 서랍에 요약 노트가 보인다.`,
+    choices:[{text:"커피 때리고 노트 슬쩍 보기 📝",fx:{hp:-5,work:-2},hint:"퀴즈! 체력↓",quiz:true},
+      {text:"화장실에서 5분 눈 붙이기",fx:{hp:5,work:-3},hint:"체력↑ 평판↓"},
+      {text:"의지로 업무에 집중",fx:{work:8,hp:-8},hint:"평판↑↑ 체력↓↓"}]},
+  {text:`부서 회식 공지가 떴다.\n\n<span class="sp">팀장:</span> "금요일 저녁 회식~ 다들 참석이지?"`,
+    choices:[{text:"네! 참석합니다",fx:{work:8,hp:-10,study:-5},hint:"평판↑↑ 체력↓↓ 공부↓"},
+      {text:"죄송합니다, 개인 사정이...",fx:{work:-8,study:5,hp:3},hint:"평판↓↓ 공부↑"},
+      {text:"1차만 하고 빠지기",fx:{work:3,hp:-5,study:-2},hint:"평판↑ 체력↓"}]},
+];
+
+const EE=[
+  {text:`퇴근! 오후 6시.\n저녁 시간을 어떻게 쓸까?`,
+    choices:[{text:"카페에서 기출 풀기 📝",fx:{hp:-8},hint:"퀴즈! 체력↓↓",quiz:true},
+      {text:"정주랑 성북동 데이트",fx:{love:12,hp:3,study:-3},hint:"호감↑↑↑"},
+      {text:"헬스장 운동",fx:{hp:15,study:-2},hint:"체력↑↑↑"},
+      {text:"집에서 유튜브 쉬기",fx:{hp:10,study:-5,love:-3},hint:"체력↑↑ 공부↓"}]},
+  {text:`퇴근길에 정주한테서 카톡.\n\n<span class="sp">정주💕:</span> "민규야~ 오늘 뭐해? 나 병원 일찍 끝났어ㅎㅎ"`,
+    choices:[{text:"나도! 만나자",fx:{love:15,study:-8},hint:"호감↑↑↑ 공부↓↓"},
+      {text:"미안 오늘 공부해야 해ㅠ 주말에 보자",fx:{study:10,love:-8,hp:-3},hint:"공부↑↑ 호감↓↓"},
+      {text:"영통하면서 공부할까?",fx:{study:5,love:5,hp:-3},hint:"공부↑ 호감↑"}]},
+  {text:`소방기술사 스터디 그룹에서 연락.\n\n"토요일 오프라인 스터디 참여하실래요?\n장소: 종로 스터디카페"`,
+    choices:[{text:"참여! 📝",fx:{hp:-10,love:-5},hint:"퀴즈! 체력↓↓ 호감↓",quiz:true},
+      {text:"온라인으로만 참여",fx:{study:8,hp:-3},hint:"공부↑↑"},
+      {text:"이번엔 패스",fx:{hp:5},hint:"체력↑"}]},
+  {text:`퇴근 후 자취방.\n교재가 펼쳐져 있다. 화재역학, 소방수리학, 위험물...\n유튜브가 웹소설 리뷰를 추천한다.`,
+    choices:[{text:"유혹 이기고 3시간 집중 📝",fx:{hp:-10},hint:"퀴즈! 체력↓↓",quiz:true},
+      {text:"1시간 공부 + 1시간 웹소설",fx:{study:5,hp:5},hint:"공부↑ 체력↑"},
+      {text:"... 웹소설 정주행",fx:{hp:8,study:-8},hint:"체력↑ 공부↓↓"}]},
+  {text:`집에 왔는데 공부가 안 된다.\n머리가 멍하고 의욕이 없다.\n\n내가 정말 합격할 수 있을까...?`,
+    choices:[{text:"그래도 30분이라도 📝",fx:{hp:-5},hint:"퀴즈! 체력↓",quiz:true},
+      {text:"오늘은 쉬고 내일 두 배로",fx:{hp:12,study:-3},hint:"체력↑↑ 공부↓"},
+      {text:"정주한테 전화해서 위로받기",fx:{love:8,hp:5},hint:"호감↑ 체력↑"}]},
+];
+
+const RE=[
+  {cond:()=>S.love<30&&!S.flags.bigFight,
+    text:`<span class="sp">정주💕:</span> "민규야 우리 요즘 너무 안 만나는 거 아냐?\n나 진짜 서운해..."`,
+    choices:[{text:"미안, 시험 끝나면 매일 보자",fx:{love:5},hint:"호감↑"},
+      {text:"이번 주말에 특별 데이트 하자!",fx:{love:20,study:-10},hint:"호감↑↑↑ 공부↓↓"}],flag:'bigFight'},
+  {cond:()=>S.hp<20&&!S.flags.burnout,
+    text:`몸이 너무 안 좋다. 두통 심하고 눈도 침침하다.\n이대로 가다간 쓰러질 것 같다...`,
+    choices:[{text:"하루 쉬자 (강제 휴식)",fx:{hp:25,study:-5,work:-5},hint:"체력↑↑↑ 공부↓ 평판↓"},
+      {text:"약 먹고 버텨!",fx:{hp:5},hint:"체력↑"}],flag:'burnout'},
+  {cond:()=>S.work>=70&&S.day>20&&!S.flags.promo,
+    text:`<span class="sp">과장:</span> "민규야, 요즘 일 잘하더라. 신규 TF 맡아볼 생각 없나?"`,
+    choices:[{text:"감사합니다, 맡겠습니다",fx:{work:15,study:-10,hp:-10},hint:"평판↑↑↑ 공부↓↓"},
+      {text:"공부에 집중하고 싶습니다",fx:{work:-5,study:5},hint:"평판↓ 공부↑"}],flag:'promo'},
+  {cond:()=>S.study>=60&&S.day>30,
+    text:`모의고사를 풀어봤다.\n예상보다 잘 나왔다! 합격 가능성이 보인다.`,
+    choices:[{text:"자신감 충전! 더 열심히!",fx:{study:5,hp:5},hint:"공부↑ 체력↑"}]},
+  {cond:()=>S.study<25&&S.day>25,
+    text:`기술사 커뮤니티: "하루 5시간은 공부해야 합니다"\n\n현타가 온다.`,
+    choices:[{text:"지금이라도 제대로 📝",fx:{hp:-8},hint:"퀴즈!",quiz:true},
+      {text:"다음 시험에 도전하지 뭐",fx:{study:-10,hp:5},hint:"공부↓↓ 체력↑"}]},
+  {cond:()=>S.love>=70&&S.day>15,
+    text:`<span class="sp">정주💕:</span> "민규야 나 치과 실습 힘들었어ㅠ 맛있는 거 먹으러 가자"`,
+    choices:[{text:"그래! 뭐 먹고 싶어?",fx:{love:10,hp:5,study:-5},hint:"호감↑↑ 체력↑ 공부↓"},
+      {text:"미안 오늘은 공부... 내일 어때?",fx:{love:-5,study:5},hint:"호감↓ 공부↑"}]},
+  {cond:()=>S.day===30,
+    text:`D-30. 시험이 한 달 앞이다.\n심장이 쿵쿵 뛴다.`,
+    choices:[{text:"벼락치기 모드 돌입!",fx:{study:10,hp:-10,love:-5},hint:"공부↑↑ 체력↓↓ 호감↓"},
+      {text:"지금 페이스 유지",fx:{study:3,hp:3},hint:"공부↑ 체력↑"}]},
+];
+
+// ===== FLOW =====
+function startGame(){showScr('game-screen');updUI();updBar();playMorning();}
+function playMorning(){
+  S.period='morning';updBar();
+  const r=RE.find(e=>e.cond&&e.cond()&&(!e.flag||!S.flags[e.flag]));
+  if(r&&Math.random()<.45){if(r.flag)S.flags[r.flag]=true;showEv(r,()=>showMW());return;}
+  showMW();
+}
+function showMW(){showEv(ME[Math.floor(Math.random()*ME.length)],()=>playEvening());}
+function playEvening(){
+  S.period='evening';updBar();
+  const r=RE.find(e=>e.cond&&e.cond()&&(!e.flag||!S.flags[e.flag]));
+  if(r&&Math.random()<.35){if(r.flag)S.flags[r.flag]=true;showEv(r,()=>showEF());return;}
+  showEF();
+}
+function showEF(){showEv(EE[Math.floor(Math.random()*EE.length)],()=>playNight());}
+function playNight(){
+  S.period='night';updBar();S.love=clamp(S.love-2);S.hp=clamp(S.hp-2);
+  let t=`🌙 DAY ${S.day} 종료\n\n`;
+  if(S.hp<20)t+="⚠️ 체력이 위험해. 쉬어야 할 것 같다...\n";
+  if(S.love<20)t+="⚠️ 정주가 많이 서운해하고 있다...\n";
+  if(S.study>=70)t+="🔥 공부 잘 되고 있다! 페이스 유지!\n";
+  if(S.work>=80)t+="🏢 직장에서 인정받고 있다.\n";
+  if(!/[⚠🔥🏢]/.test(t.slice(t.indexOf('\n\n')+2)))t+="평범한 하루가 지나갔다.\n";
+  t+=`\n시험까지 ${S.max-S.day}일 남았다.`;
+  setNarr('📋 하루 정리',t);updUI();
+  if(S.day>=S.max)setActions(`<button class="bc" onclick="showEnd()">결과 확인 ▶</button>`);
+  else setActions(`<button class="bc" onclick="nextDay()">다음 날 ▶</button>`);
+}
+function nextDay(){S.day++;if(S.day%10===0)S.flags.burnout=false;updBar();playMorning();}
+
+function showEv(ev,next){
+  setNarr('나레이션',ev.text);
+  let h='<div class="cc">';
+  ev.choices.forEach((c,i)=>{
+    h+=`<button class="cb" onclick="pick(${i})">${c.text}${c.hint?`<span class="ch">${c.hint}</span>`:''}</button>`;
+  });
+  h+='</div>';window._ch=ev.choices;window._nx=next;setActions(h);
+}
+
+function pick(i){
+  const c=window._ch[i],next=window._nx;
+  if(c.quiz){
+    const fx={...c.fx};delete fx.study;applyStats(fx);
+    showQuiz(next);
+  } else {
+    applyStats(c.fx);
+    let r=`"${c.text.replace(' 📝','')}" 선택!\n\n`;const e=c.fx;
+    if(e.study>0)r+=`🔥 공부력 +${e.study}\n`;if(e.study<0)r+=`📉 공부력 ${e.study}\n`;
+    if(e.hp>0)r+=`💪 체력 +${e.hp}\n`;if(e.hp<0)r+=`😰 체력 ${e.hp}\n`;
+    if(e.love>0)r+=`💕 호감도 +${e.love}\n`;if(e.love<0)r+=`💔 호감도 ${e.love}\n`;
+    if(e.work>0)r+=`🏢 평판 +${e.work}\n`;if(e.work<0)r+=`📉 평판 ${e.work}\n`;
+    setNarr('결과',r);window._rs=next;
+    setActions(`<button class="bc" onclick="window._rs()">계속 ▶</button>`);
+  }
+}
+
+// ===== ENDING =====
+function showEnd(){
+  showScr('ending-screen');const{study,hp,love,work}=S;let e={};
+  if(study>=70&&love>=40&&work>=40)
+    e={g:'🏆',t:'트루 엔딩: 소방기술사 합격!',c:'var(--yellow)',d:'주민규, 소방기술사 시험에 당당히 합격했다!\n직장도, 정주도, 모두 지켜냈다.',ep:'"축하해 민규야!!" 정주가 환하게 웃는다.\n성북구청 동료들도 축하 파티를 열어줬다.\n이제 소방기술사 주민규다. 🔥'};
+  else if(study>=70&&love<25)
+    e={g:'📚',t:'합격... 그러나 혼자',c:'var(--fire)',d:'소방기술사에 합격했지만,\n정주와는 결국 헤어졌다.',ep:'"합격은 했는데... 왜 이렇게 허전하지?"\n민규는 합격증을 바라보며 씁쓸하게 웃었다.'};
+  else if(study<40&&love>=70)
+    e={g:'💕',t:'불합격, 하지만 사랑은 남았다',c:'var(--pink)',d:'시험은 떨어졌지만,\n정주가 따뜻하게 위로해준다.',ep:'"괜찮아, 다음에 다시 하면 되지!"\n정주의 말에 민규는 다시 힘을 얻었다.'};
+  else if(study<30&&work>=80)
+    e={g:'🏢',t:'승진 루트: 구청의 에이스',c:'var(--blue)',d:'기술사는 포기했지만,\n성북구청에서 인정받는 공무원이 되었다.',ep:'"민규 주무관, 인사에서 좋은 소식 있을 거야."\n과장님의 말에 민규는 복잡한 미소를 지었다.'};
+  else if(study<30&&love<30&&hp<30)
+    e={g:'💀',t:'번아웃 엔딩',c:'#ff4444',d:'체력도, 공부도, 연애도 모두 바닥.\n완전히 지쳐버렸다.',ep:'"좀 쉬고 다시 생각하자."\n재충전 후 다시 도전할 날이 올 것이다.'};
+  else
+    e={g:'😐',t:'불합격... 평범한 일상으로',c:'var(--dim)',d:'아쉽게 불합격.\n하지만 인생은 계속된다.',ep:'"에이 아깝다..."\n민규는 다음 시험을 기약했다.\n포기만 안 하면 언젠가는 된다.'};
+  document.getElementById('eg').textContent=e.g;
+  document.getElementById('et').textContent=e.t;document.getElementById('et').style.color=e.c;
+  document.getElementById('edc').textContent=e.d;document.getElementById('eep').textContent=e.ep;
+  document.getElementById('ess').innerHTML=`
+    <div class="esi"><div class="esi-i">🔥</div><div class="esi-v">${study}</div><div class="esi-n">공부력</div></div>
+    <div class="esi"><div class="esi-i">💪</div><div class="esi-v">${hp}</div><div class="esi-n">체력</div></div>
+    <div class="esi"><div class="esi-i">💕</div><div class="esi-v">${love}</div><div class="esi-n">정주호감</div></div>
+    <div class="esi"><div class="esi-i">🏢</div><div class="esi-v">${work}</div><div class="esi-n">직장평판</div></div>`;
+}
+</script>
+</body>
+</html>
